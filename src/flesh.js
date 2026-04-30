@@ -1,4 +1,4 @@
-import './style.css';
+import './css/style.css';
 import { wireBirthdayIntro } from './Brain.js';
 import { primeIntroVideo } from './nerve.js';
 
