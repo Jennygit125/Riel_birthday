@@ -1,5 +1,5 @@
 import './css/style.css';
-import { wireBirthdayIntro } from './Brain.js';
+import { wireBirthdayIntro, wireScrollReveals, wireBackgroundMusic } from './Brain.js';
 import { primeIntroVideo } from './nerve.js';
 
 const introVideo = document.querySelector('[data-intro-video]');
@@ -15,5 +15,8 @@ wireBirthdayIntro({
     forceRedirectButton,
     redirectUrl: './page.html',
 });
+
+// Wire scroll reveals for any intro animations (optional)
+wireScrollReveals();
 
 console.log('Flesh booted the birthday intro, nerve primed the video, and Brain is handling playback and redirect logic.');

@@ -24,10 +24,6 @@ export const wireBirthdayIntro = ({
     };
 
     const scheduleFallback = () => {
-        if (!playbackStarted) {
-            return;
-        }
-
         clearFallbackTimer(fallbackTimer);
         // Use a fixed 50s fallback so the button appears predictably even if
         // the media duration or ended event is unreliable.
@@ -45,19 +41,92 @@ export const wireBirthdayIntro = ({
         } catch {
             playbackStarted = false;
             startButton.hidden = false;
-            showFallbackButton();
         }
     };
 
     introVideo.addEventListener('ended', redirectToPage, { once: true });
-    introVideo.addEventListener('loadedmetadata', scheduleFallback);
+    
     introVideo.addEventListener('error', showFallbackButton);
     introVideo.addEventListener('stalled', showFallbackButton);
     introVideo.addEventListener('abort', showFallbackButton);
 
-    startButton.addEventListener('click', startPlaybackWithSound);
-
-    if (forceRedirectButton) {
-        forceRedirectButton.addEventListener('click', redirectToPage);
+    // Ensure timing failsafe starts even if metadata is already loaded
+    if (introVideo.readyState >= 1) {
+        scheduleFallback();
+    } else {
+        introVideo.addEventListener('loadedmetadata', scheduleFallback);
     }
+
+    // Automatic start attempt
+    startPlaybackWithSound();
+};
+
+
+/**
+ * Encapsulates the intersection observer logic for scroll reveals.
+ * Exported to be called by page-specific Flesh files.
+ */
+export const wireScrollReveals = ({
+    selector = '.reveal-up',
+    revealClass = 'revealed',
+    threshold = 0.10,
+} = {}) => {
+    const revealElements = document.querySelectorAll(selector);
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add(revealClass);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold });
+
+    revealElements.forEach((el) => {
+        observer.observe(el);
+        // Failsafe: if element is already in view (top of page), reveal it immediately
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+            el.classList.add(revealClass);
+        }
+    });
+};
+
+/**
+ * Handles background music playback with a listener-based fallback for autoplay blocks.
+ */
+export const wireBackgroundMusic = (selector = '#bg-music') => {
+    const music = document.querySelector(selector);
+    if (!music) return;
+
+    // mousedown and keydown are stronger user activation signals than scroll
+    const interactionEvents = ['click', 'touchstart', 'scroll', 'keydown', 'mousedown'];
+
+    const attemptPlay = () => {
+        if (!music.paused) return;
+
+        music.play()
+            .then(() => {
+                console.log('Audio context unlocked and playing.');
+                // Clean up all listeners once successful
+                interactionEvents.forEach(e => 
+                    document.removeEventListener(e, attemptPlay)
+                );
+            })
+            .catch(() => {
+                // Playback failed (likely still blocked); keep listeners active
+            });
+    };
+
+    // Initial attempt (usually fails on load, but worth a try)
+    attemptPlay();
+
+    // Setup interaction listeners
+    interactionEvents.forEach(e => 
+        document.addEventListener(e, attemptPlay, { passive: true })
+    );
+
+    // Fallback for when the user switches back to this tab
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') attemptPlay();
+    });
 };

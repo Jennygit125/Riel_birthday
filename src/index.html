@@ -7,9 +7,8 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Rye&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="./css/style.css">
     </head>
-    <body>
+    <body class="intro-page">
         <video
             data-intro-video
             playsinline
@@ -17,11 +16,13 @@
             <source src="./Happy_birthday.mp4" type="video/mp4">
             Why not play? Obviously your browser does not support the video tag.
         </video>
-        <button type="button" data-start-video>
-            Start
-        </button>
-        <button type="button" data-force-redirect hidden>
-            Continue to birthday page
-        </button>
+        <div class="intro-controls">
+            <button type="button" data-start-video hidden>
+                Start
+            </button>
+            <button type="button" data-force-redirect hidden>
+                Continue to birthday page
+            </button>
+        </div>
     </body>
 </html>

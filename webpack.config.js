@@ -13,7 +13,10 @@ const stylesHandler = MiniCssExtractPlugin.loader;
 
 /** @type {import("webpack").Configuration} */
 const config = {
-    entry: './src/flesh.js',
+    entry: {
+        main: './src/flesh.js',
+        page: './src/page.js'
+    },
     output: {
         path: path.resolve(__dirname, 'dist'),
     },
@@ -24,10 +27,12 @@ const config = {
     plugins: [
         new HtmlWebpackPlugin({
             template: './src/index.html',
+            chunks: ['main'],
         }),
         new HtmlWebpackPlugin({
             template: './src/page.html',
             filename: 'page.html',
+            chunks: ['page'],
         }),
 
         new MiniCssExtractPlugin(),
@@ -46,10 +51,13 @@ const config = {
                 use: [stylesHandler, 'css-loader', 'postcss-loader'],
             },
             {
-                test: /\.(eot|svg|ttf|woff|woff2|png|jpg|gif|mp4)$/i,
-                type: 'asset',
+                test: /\.(png|jpg|gif|avif|mp4|mp3)$/i,
+                type: 'asset/resource',
             },
-            
+            {
+                test: /\.(eot|svg|ttf|woff|woff2)$/i,
+                type: 'asset/inline',
+            },
             {
                 test: /\.html$/i,
                 use: ['html-loader'],
