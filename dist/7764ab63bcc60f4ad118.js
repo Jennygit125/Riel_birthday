@@ -1,1 +1,0 @@
-import"./css/style.css";import{wireScrollReveals,wireBackgroundMusic}from"./Brain.js";wireScrollReveals({selector:".reveal-up",threshold:.15}),wireBackgroundMusic("#bg-music"),console.log("Flesh booted the birthday page, and Brain is handling the scroll reveal animations.");
