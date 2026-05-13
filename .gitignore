@@ -1,8 +1,6 @@
 # Build output
-/dist
-/dist
-DIST
-./dist
+/dist/
+
 # Dependencies
 /node_modules
 
