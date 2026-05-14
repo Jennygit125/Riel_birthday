@@ -31,20 +31,35 @@ export const wireBirthdayIntro = ({
     };
 
     const startPlaybackWithSound = async () => {
-        introVideo.muted = false;
-        playbackStarted = true;
-        startButton.hidden = true;
-
         try {
+            // Check if already playing to avoid redundant attempts
+            if (!introVideo.paused) return;
+
+            introVideo.muted = false;
+            playbackStarted = true;
+
+            // Attempt playback
             await introVideo.play();
-            scheduleFallback();
-        } catch {
+
+            // Only hide the button once we are sure playback started
+            startButton.hidden = true;
+            // If we are playing, we can clear the watchdog for a moment, 
+            // or let it stay as a safety net if it stalls later.
+        } catch (err) {
+            console.warn("Autoplay blocked or failed:", err);
             playbackStarted = false;
             startButton.hidden = false;
         }
     };
 
     introVideo.addEventListener('ended', redirectToPage, { once: true });
+
+    // If the video actually starts playing, we can hide the start button 
+    // and stop the emergency fallback timer.
+    introVideo.addEventListener('playing', () => {
+        startButton.hidden = true;
+        clearFallbackTimer(fallbackTimer);
+    });
     
     introVideo.addEventListener('error', showFallbackButton);
     introVideo.addEventListener('stalled', showFallbackButton);
