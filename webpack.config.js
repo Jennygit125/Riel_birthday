@@ -4,9 +4,6 @@ const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
-const isProduction = process.env.NODE_ENV === 'production';
-
-
 const stylesHandler = MiniCssExtractPlugin.loader;
 
 
@@ -23,6 +20,10 @@ const config = {
     devServer: {
         open: true,
         host: 'localhost',
+        // Match production (Vercel rewrite + Express): intro redirects to /birthday
+        historyApiFallback: {
+            rewrites: [{ from: /^\/birthday\/?$/, to: '/page.html' }],
+        },
     },
     plugins: [
         new HtmlWebpackPlugin({
@@ -70,11 +71,19 @@ const config = {
     },
 };
 
-module.exports = () => {
+module.exports = (env, argv) => {
+    const isProduction =
+        argv?.mode === 'production' ||
+        process.env.NODE_ENV === 'production';
+    config.mode = isProduction ? 'production' : 'development';
+
+    // Large bundled mp4/mp3 exceed webpack defaults; keep checks without noisy false positives.
     if (isProduction) {
-        config.mode = 'production'; 
-    } else {
-        config.mode = 'development';
+        config.performance = {
+            maxAssetSize: 12 * 1024 * 1024,
+            maxEntrypointSize: 512 * 1024,
+        };
     }
+
     return config;
 };

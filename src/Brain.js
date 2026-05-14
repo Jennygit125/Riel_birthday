@@ -11,13 +11,17 @@ export const wireBirthdayIntro = ({
     }
 
     const redirectToPage = () => {
+        clearFallbackTimer(fallbackTimer);
+        fallbackTimer = null;
         window.location.href = redirectUrl;
     };
 
     let fallbackTimer = null;
-    let playbackStarted = false;
+    let isAttemptingPlay = false;
 
     const showFallbackButton = () => {
+        clearFallbackTimer(fallbackTimer);
+        fallbackTimer = null;
         if (forceRedirectButton) {
             forceRedirectButton.hidden = false;
         }
@@ -25,36 +29,81 @@ export const wireBirthdayIntro = ({
 
     const scheduleFallback = () => {
         clearFallbackTimer(fallbackTimer);
+        fallbackTimer = null;
         // Use a fixed 50s fallback so the button appears predictably even if
         // the media duration or ended event is unreliable.
         fallbackTimer = scheduleFallbackTimer(showFallbackButton, getFallbackDelayMs());
     };
 
     const startPlaybackWithSound = async () => {
-        introVideo.muted = false;
-        playbackStarted = true;
-        startButton.hidden = true;
+        if (isAttemptingPlay) return;
+
+        const unmuteWhilePlaying = !introVideo.paused && introVideo.muted;
+        if (!unmuteWhilePlaying && !introVideo.paused) return;
+
+        isAttemptingPlay = true;
 
         try {
+            introVideo.muted = false;
+
+            // Attempt playback (or resume with sound after muted autoplay)
             await introVideo.play();
-            scheduleFallback();
-        } catch {
-            playbackStarted = false;
+
+            // Only hide the button once we are sure playback started with sound
+            if (!introVideo.muted) {
+                startButton.hidden = true;
+            }
+        } catch (err) {
+            console.warn("Autoplay blocked or failed:", err);
             startButton.hidden = false;
+
+            // Muted autoplay is allowed in most browsers — keep the moment moving
+            // until they tap Start for sound (same button as before).
+            try {
+                introVideo.muted = true;
+                await introVideo.play();
+            } catch {
+                // Still blocked or not ready; Start / force-redirect remain available
+            }
+        } finally {
+            isAttemptingPlay = false;
         }
     };
 
+    startButton.addEventListener('click', startPlaybackWithSound);
+    if (forceRedirectButton) {
+        forceRedirectButton.addEventListener('click', redirectToPage);
+    }
+
     introVideo.addEventListener('ended', redirectToPage, { once: true });
+
+    // If the video actually starts playing with sound, hide Start and stop the failsafe.
+    // When muted autoplay is active, keep Start visible so one tap still unmutes.
+    introVideo.addEventListener('playing', () => {
+        clearFallbackTimer(fallbackTimer);
+        fallbackTimer = null;
+        if (!introVideo.muted) {
+            startButton.hidden = true;
+        }
+    });
     
     introVideo.addEventListener('error', showFallbackButton);
-    introVideo.addEventListener('stalled', showFallbackButton);
+    // Do not use `stalled`: buffering pauses can fire it without a real failure.
     introVideo.addEventListener('abort', showFallbackButton);
 
-    // Ensure timing failsafe starts even if metadata is already loaded
-    if (introVideo.readyState >= 1) {
-        scheduleFallback();
-    } else {
-        introVideo.addEventListener('loadedmetadata', scheduleFallback);
+    // Failsafe: arm immediately so slow / missing metadata still surfaces "Continue".
+    // If metadata arrives while we are still waiting to play, reset the window from then.
+    scheduleFallback();
+    if (introVideo.readyState < 1) {
+        introVideo.addEventListener(
+            'loadedmetadata',
+            () => {
+                if (introVideo.paused) {
+                    scheduleFallback();
+                }
+            },
+            { once: true },
+        );
     }
 
     // Automatic start attempt
@@ -72,6 +121,24 @@ export const wireScrollReveals = ({
     threshold = 0.10,
 } = {}) => {
     const revealElements = document.querySelectorAll(selector);
+    if (!revealElements.length) {
+        return;
+    }
+    const toObserve = [];
+    revealElements.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        const alreadyVisible = rect.top < window.innerHeight && rect.bottom > 0;
+        if (alreadyVisible) {
+            el.classList.add(revealClass);
+        } else {
+            toObserve.push(el);
+        }
+    });
+
+    if (!toObserve.length) {
+        return;
+    }
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) {
@@ -81,13 +148,8 @@ export const wireScrollReveals = ({
         });
     }, { threshold });
 
-    revealElements.forEach((el) => {
+    toObserve.forEach((el) => {
         observer.observe(el);
-        // Failsafe: if element is already in view (top of page), reveal it immediately
-        const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight && rect.bottom > 0) {
-            el.classList.add(revealClass);
-        }
     });
 };
 
@@ -98,22 +160,42 @@ export const wireBackgroundMusic = (selector = '#bg-music') => {
     const music = document.querySelector(selector);
     if (!music) return;
 
-    // mousedown and keydown are stronger user activation signals than scroll
-    const interactionEvents = ['click', 'touchstart', 'scroll', 'keydown', 'mousedown'];
+    music.volume = 1;
+    if ('playsInline' in music) {
+        music.playsInline = true;
+    }
+
+    // Pointer/keyboard activation unlocks audio; omit `scroll` to avoid firing
+    // play() on every scroll frame while waiting for a gesture.
+    const interactionEvents = ['click', 'pointerdown', 'touchstart', 'keydown', 'mousedown'];
+    const passiveListenerOpts = { passive: true };
+
+    let playPending = false;
+
+    const onVisible = () => {
+        if (document.visibilityState === 'visible') attemptPlay();
+    };
+
+    const onPageShow = (event) => {
+        if (event.persisted) attemptPlay();
+    };
 
     const attemptPlay = () => {
         if (!music.paused) return;
+        if (playPending) return;
 
+        playPending = true;
         music.play()
             .then(() => {
-                console.log('Audio context unlocked and playing.');
-                // Clean up all listeners once successful
-                interactionEvents.forEach(e => 
-                    document.removeEventListener(e, attemptPlay)
+                interactionEvents.forEach((e) =>
+                    document.removeEventListener(e, attemptPlay, passiveListenerOpts)
                 );
             })
             .catch(() => {
-                // Playback failed (likely still blocked); keep listeners active
+                // Still blocked; allow another attempt after this tick
+            })
+            .finally(() => {
+                playPending = false;
             });
     };
 
@@ -121,12 +203,10 @@ export const wireBackgroundMusic = (selector = '#bg-music') => {
     attemptPlay();
 
     // Setup interaction listeners
-    interactionEvents.forEach(e => 
-        document.addEventListener(e, attemptPlay, { passive: true })
+    interactionEvents.forEach((e) =>
+        document.addEventListener(e, attemptPlay, passiveListenerOpts)
     );
 
-    // Fallback for when the user switches back to this tab
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') attemptPlay();
-    });
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', onPageShow);
 };

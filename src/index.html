@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 
-<html>
+<html lang="en">
     <head>
         <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Happy Birthday video</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +13,8 @@
         <video
             data-intro-video
             playsinline
-            preload="auto">
+            preload="metadata"
+            fetchpriority="high">
             <source src="./Happy_birthday.mp4" type="video/mp4">
             Why not play? Obviously your browser does not support the video tag.
         </video>
