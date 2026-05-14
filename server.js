@@ -11,7 +11,7 @@ app.use(express.static(path.join(__dirname, 'dist')));
 // 2. Clean route for the birthday page (maps /birthday to page.html)
 
 // Clean route for the birthday page
-app.get('/birthday', (req, res) => {
+app.get('/page', (req, res) => {
     res.sendFile(path.join(__dirname, 'dist', 'page.html'));
 });
 

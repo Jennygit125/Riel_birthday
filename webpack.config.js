@@ -22,7 +22,7 @@ const config = {
         host: 'localhost',
         // Match production (Vercel rewrite + Express): intro redirects to /birthday
         historyApiFallback: {
-            rewrites: [{ from: /^\/birthday\/?$/, to: '/page.html' }],
+            rewrites: [{ from: /^\/page\/?$/, to: '/page.html' }],
         },
     },
     plugins: [

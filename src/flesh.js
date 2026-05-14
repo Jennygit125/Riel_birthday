@@ -9,7 +9,7 @@ const forceRedirectButton = document.querySelector('[data-force-redirect]');
 const introRedirectUrl =
     typeof window !== 'undefined' && window.location.protocol === 'file:'
         ? new URL('page.html', window.location.href).href
-        : '/birthday';
+        : '/page';
 
 // Flesh is flesh: it primes the video, then hands the interaction basically things you see
 // logic to Brain so the page thinks .
@@ -23,3 +23,4 @@ wireBirthdayIntro({
 
 // Wire scroll reveals for any intro animations (optional)
 wireScrollReveals();
+
