@@ -13,7 +13,7 @@ wireBirthdayIntro({
     introVideo,
     startButton,
     forceRedirectButton,
-    redirectUrl: './page.html',
+    redirectUrl: '/birthday',
 });
 
 // Wire scroll reveals for any intro animations (optional)

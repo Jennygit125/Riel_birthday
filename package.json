@@ -4,8 +4,8 @@
   "name": "webpack-project",
   "scripts": {
     "build": "webpack --mode=production",
-    "start": "webpack serve --mode development",
-    "serve": "webpack serve",
+    "dev": "webpack serve --mode development",
+    "start": "node server.js",
     "watch": "webpack --watch"
   },
   "devDependencies": {
@@ -23,5 +23,8 @@
     "webpack": "^5.106.2",
     "webpack-cli": "^7.0.2",
     "webpack-dev-server": "^5.2.4"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
   }
 }
