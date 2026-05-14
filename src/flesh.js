@@ -1,5 +1,5 @@
 import './css/style.css';
-import { wireBirthdayIntro, wireScrollReveals, wireBackgroundMusic } from './Brain.js';
+import { wireBirthdayIntro, wireScrollReveals } from './Brain.js';
 import { primeIntroVideo } from './nerve.js';
 
 const introVideo = document.querySelector('[data-intro-video]');
