@@ -10,5 +10,3 @@ wireScrollReveals({
 
 // Start the background music
 wireBackgroundMusic('#bg-music');
-
-console.log('Flesh booted the birthday page, and Brain is handling the scroll reveal animations.');
