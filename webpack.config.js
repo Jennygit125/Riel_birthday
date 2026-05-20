@@ -12,7 +12,8 @@ const stylesHandler = MiniCssExtractPlugin.loader;
 const config = {
     entry: {
         main: './src/flesh.js',
-        page: './src/page.js'
+        page: './src/page.js',
+        introText: './src/intro-text.js'
     },
     output: {
         path: path.resolve(__dirname, 'dist'),
@@ -22,7 +23,10 @@ const config = {
         host: 'localhost',
         // Match production (Vercel rewrite + Express): intro redirects to /birthday
         historyApiFallback: {
-            rewrites: [{ from: /^\/page\/?$/, to: '/page.html' }],
+            rewrites: [
+                { from: /^\/intro-text\/?$/, to: '/intro-text.html' },
+                { from: /^\/page\/?$/, to: '/page.html' },
+            ],
         },
     },
     plugins: [
@@ -34,6 +38,11 @@ const config = {
             template: './src/page.html',
             filename: 'page.html',
             chunks: ['page'],
+        }),
+        new HtmlWebpackPlugin({
+            template: './src/intro-text.html',
+            filename: 'intro-text.html',
+            chunks: ['introText'],
         }),
 
         new MiniCssExtractPlugin(),

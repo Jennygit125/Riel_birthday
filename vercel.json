@@ -6,6 +6,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/intro-text",
+      "destination": "/intro-text.html"
+    },
+    {
       "source": "/page",
       "destination": "/page.html"
     }
