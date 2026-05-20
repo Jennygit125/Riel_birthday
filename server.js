@@ -8,7 +8,11 @@ const PORT = process.env.PORT || 3000;
 // express.static automatically serves index.html for the '/' route.
 app.use(express.static(path.join(__dirname, 'dist')));
 
-// 2. Clean route for the birthday page (maps /birthday to page.html)
+// 2. Clean routes for the bridge and birthday page
+
+app.get('/intro-text', (req, res) => {
+    res.sendFile(path.join(__dirname, 'dist', 'intro-text.html'));
+});
 
 // Clean route for the birthday page
 app.get('/page', (req, res) => {
@@ -16,7 +20,7 @@ app.get('/page', (req, res) => {
 });
 
 // 3. Fallback: redirect all other requests to the intro page
-app.get('*', (req, res) => {
+app.use((req, res) => {
     res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 
