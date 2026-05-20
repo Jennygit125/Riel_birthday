@@ -2,6 +2,7 @@ import { clearFallbackTimer, getFallbackDelayMs, scheduleFallbackTimer } from '.
 
 export const wireBirthdayIntro = ({
     introVideo,
+    introBackdropVideo,
     startButton,
     forceRedirectButton,
     redirectUrl = './page.html',
@@ -14,6 +15,11 @@ export const wireBirthdayIntro = ({
         clearFallbackTimer(fallbackTimer);
         fallbackTimer = null;
         window.location.href = redirectUrl;
+    };
+
+    const syncBackdrop = () => {
+        if (!introBackdropVideo) return;
+        introBackdropVideo.currentTime = introVideo.currentTime;
     };
 
     let fallbackTimer = null;
@@ -48,6 +54,11 @@ export const wireBirthdayIntro = ({
 
             // Attempt playback (or resume with sound after muted autoplay)
             await introVideo.play();
+            if (introBackdropVideo) {
+                introBackdropVideo.muted = true;
+                syncBackdrop();
+                await introBackdropVideo.play().catch(() => {});
+            }
 
             // Only hide the button once we are sure playback started with sound
             if (!introVideo.muted) {
@@ -62,6 +73,11 @@ export const wireBirthdayIntro = ({
             try {
                 introVideo.muted = true;
                 await introVideo.play();
+                if (introBackdropVideo) {
+                    introBackdropVideo.muted = true;
+                    syncBackdrop();
+                    await introBackdropVideo.play().catch(() => {});
+                }
             } catch {
                 // Still blocked or not ready; Start / force-redirect remain available
             }
@@ -76,6 +92,7 @@ export const wireBirthdayIntro = ({
     }
 
     introVideo.addEventListener('ended', redirectToPage, { once: true });
+    introVideo.addEventListener('seeked', syncBackdrop);
 
     // If the video actually starts playing with sound, hide Start and stop the failsafe.
     // When muted autoplay is active, keep Start visible so one tap still unmutes.
