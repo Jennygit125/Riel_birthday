@@ -82,7 +82,7 @@ export const wireBirthdayIntro = ({
     introVideo.addEventListener('playing', () => {
         clearFallbackTimer(fallbackTimer);
         fallbackTimer = null;
-        if (!introVideo.muted) {
+        if (!introVideo.muted && !introVideo.paused) {
             startButton.hidden = true;
         }
     });
