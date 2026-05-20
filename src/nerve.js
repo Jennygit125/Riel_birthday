@@ -1,4 +1,4 @@
-const FALLBACK_DELAY_MS = 50000;
+const FALLBACK_DELAY_MS = 49000;
 
 export const primeIntroVideo = (video) => {
     if (!video) {
