@@ -145,8 +145,8 @@ try {
     console.log('Using ffmpeg:', ffmpeg);
     processVideo();
     processAudio();
-    processGalleryVideo('cvidar.mp4');
-    processGalleryVideo('norm.mp4');
+    processGalleryVideo('cute.mp4');
+    processGalleryVideo('transis.mp4');
     console.log('\nDone. Originals saved as *.bak (delete when happy). Re-run npm run build.');
 } catch (e) {
     console.error(e.message || e);
