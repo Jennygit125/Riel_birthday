@@ -109,10 +109,44 @@ function processAudio() {
     replaceWithBackup(input, tmp);
 }
 
+function processGalleryVideo(filename) {
+    const input = path.join(src, 'visuals', filename);
+    const ext = path.extname(filename);
+    const basename = path.basename(filename, ext);
+    const tmp = path.join(src, 'visuals', `${basename}.tmp${ext}`);
+    
+    if (!fs.existsSync(input)) {
+        console.warn(`Skip video: visuals/${filename} not found`);
+        return;
+    }
+    
+    const before = fs.statSync(input).size;
+    console.log(`\n${filename} (before): ${mb(before)}`);
+
+    if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+
+    // Same as main video: remux only + faststart for quicker playback start
+    runFfmpeg(['-y', '-i', input, '-c', 'copy', '-movflags', '+faststart', tmp]);
+
+    const after = fs.statSync(tmp).size;
+    if (after > before * 1.02) {
+        console.warn(
+            `${filename} remux much larger (${mb(after)} vs ${mb(before)}); keeping original.`,
+        );
+        fs.unlinkSync(tmp);
+        return;
+    }
+    const saved = Math.max(0, Math.round((1 - after / before) * 100));
+    console.log(`${filename} (after):  ${mb(after)}  (${saved}% smaller, moov at start)`);
+    replaceWithBackup(input, tmp);
+}
+
 try {
     console.log('Using ffmpeg:', ffmpeg);
     processVideo();
     processAudio();
+    processGalleryVideo('cvidar.mp4');
+    processGalleryVideo('norm.mp4');
     console.log('\nDone. Originals saved as *.bak (delete when happy). Re-run npm run build.');
 } catch (e) {
     console.error(e.message || e);

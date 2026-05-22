@@ -169,7 +169,39 @@ export const wireScrollReveals = ({
         observer.observe(el);
     });
 };
+/**
+ * Wires gallery videos to autoplay looped and muted.
+ * Videos will attempt autoplay on page load and persist through gestures.
+ */
+export const wireGalleryVideos = (selector = '[data-cute-video], [data-charming-video]') => {
+    const videos = document.querySelectorAll(selector);
+    if (!videos.length) return;
 
+    videos.forEach((video) => {
+        video.muted = true;
+        video.loop = true;
+        video.playsinline = true;
+
+        // Attempt autoplay (usually fails, but necessary for some browsers)
+        video.play().catch(() => {
+            // Autoplay blocked; will retry on first interaction
+        });
+    });
+
+    // On user interaction, ensure all videos are playing
+    const interactionEvents = ['click', 'pointerdown', 'touchstart', 'keydown'];
+    const attemptPlayAll = () => {
+        videos.forEach((video) => {
+            if (video.paused) {
+                video.play().catch(() => {});
+            }
+        });
+    };
+
+    interactionEvents.forEach((e) =>
+        document.addEventListener(e, attemptPlayAll, { passive: true })
+    );
+};
 /**
  * Handles background music playback with a listener-based fallback for autoplay blocks.
  */

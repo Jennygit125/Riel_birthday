@@ -1,5 +1,5 @@
 import './css/style.css';
-import { wireScrollReveals, wireBackgroundMusic } from './Brain.js';
+import { wireScrollReveals, wireBackgroundMusic, wireGalleryVideos } from './Brain.js';
 
 // Page Flesh: Boots the logic for the second page (page.html)
 // This mirrors the pattern in flesh.js for consistency.
@@ -10,3 +10,5 @@ wireScrollReveals({
 
 // Start the background music
 wireBackgroundMusic('#bg-music');
+wireGalleryVideos();
+// 
