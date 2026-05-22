@@ -462,10 +462,10 @@
             font-family: 'Handlee', cursive;
             font-size: clamp(3rem, 11vw, 7rem);
             line-height: 1;
-            color: #000000;
-            text-shadow:
-                0 5px 0 #26d9e6,
-                0 14px 38px rgba(0, 0, 0, 0.14);
+            color: #faf5f5;
+           text-shadow:
+                0 5px 0 #a855f7,
+                0 14px 38px rgba(168, 85, 247, 0.25);
         }
 
         .text-intro-continue {
