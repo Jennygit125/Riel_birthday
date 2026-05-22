@@ -187,8 +187,8 @@
             inset: 0;
             background-image:
                 radial-gradient(circle at 5vw 7vh, #bd6ecf 0 12px, transparent 13px),
-                radial-gradient(circle at 35vw 23vh, #7dd175 0 10px, transparent 11px),
-                radial-gradient(circle at 23vw 33vh, #349d8b 0 9px, transparent 10px),
+                radial-gradient(circle at 35vw 23vh, #ee75d4 0 10px, transparent 11px),
+                radial-gradient(circle at 23vw 33vh, #ec72d8 0 9px, transparent 10px),
                 radial-gradient(circle at 57vw 43vh, #347a9d 0 11px, transparent 12px),
                 radial-gradient(circle at 7vw 68vh, #c66053 0 10px, transparent 11px),
                 radial-gradient(circle at 77vw 42vh, #bfaa40 0 12px, transparent 13px),
@@ -466,7 +466,7 @@
             line-height: 1;
             color: #000000;
             text-shadow:
-                0 5px 0 #22c55e,
+                0 5px 0 #26d9e6,
                 0 14px 38px rgba(0, 0, 0, 0.14);
         }
 
