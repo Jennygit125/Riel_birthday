@@ -780,6 +780,11 @@
         .photo-card.featured .photo-image {
             object-fit: contain;
         }
+        video{
+            object-fit: fill;
+            width: 100%;
+            height: 100%;
+        }
 
         .photo-card:hover .photo-image {
             transform: scale(1.04);
